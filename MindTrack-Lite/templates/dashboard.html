@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MindTrack Lite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js loaded at end of body for correct DOM order -->
+</head>
+<body>
+    <div class="container dashboard-container">
+        <header class="header dashboard-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your personal insights</p>
+            </div>
+            <a href="{{ url_for('index') }}" class="btn secondary-btn">&larr; Add New Log</a>
+        </header>
+
+        <div class="grid-layout">
+            <section class="risk-card card">
+                <h2>Current Risk Level</h2>
+                <div class="risk-badge {{ latest_risk | lower | replace(' ', '-') }}">
+                    {{ latest_risk }}
+                </div>
+            </section>
+
+            <section class="chart-card card">
+                <h2>Mood Trend</h2>
+                <div class="chart-wrapper">
+                    <canvas id="moodChart" height="220"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <section class="table-card card">
+            <h2>Previous Entries</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Mood</th>
+                            <th>Stress</th>
+                            <th>Sleep (hrs)</th>
+                            <th>Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in entries %}
+                        <tr>
+                            <td>{{ entry.date }}</td>
+                            <td>{{ entry.mood }}</td>
+                            <td>{{ entry.stress }}</td>
+                            <td>{{ entry.sleep_hours }}</td>
+                            <td>
+                                <span class="status-badge {{ entry.risk_level | lower | replace(' ', '-') }}">
+                                    {{ entry.risk_level }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center" style="padding: 2rem;">No entries found yet. Start tracking to see your data!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function() {
+            var dateLabels = {{ dates | tojson }};
+            var moodData   = {{ moods | tojson }};
+            var canvas     = document.getElementById('moodChart');
+
+            if (!canvas) { return; }
+
+            if (moodData.length === 0) {
+                // Show a friendly empty state
+                var wrapper = canvas.parentElement;
+                wrapper.innerHTML = '<div style="height:220px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:0.95rem;font-weight:500;">No mood data yet — add your first log!</div>';
+                return;
+            }
+
+            var ctx = canvas.getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dateLabels,
+                    datasets: [{
+                        label: 'Mood Level',
+                        data: moodData,
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.12)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#4f46e5',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointHoverBackgroundColor: '#ffffff',
+                        pointHoverBorderColor: '#4f46e5',
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 800, easing: 'easeInOutQuart' },
+                    scales: {
+                        y: {
+                            min: 1,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0,
+                                color: '#6b7280',
+                                font: { family: "Inter, sans-serif", size: 12 },
+                                callback: function(val) {
+                                    var labels = ['', 'Very Low', 'Low', 'Neutral', 'Good', 'Great'];
+                                    return labels[val] || val;
+                                }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.06)' }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#6b7280',
+                                font: { family: "Inter, sans-serif", size: 11 },
+                                maxRotation: 30
+                            },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(17, 24, 39, 0.92)',
+                            padding: 12,
+                            cornerRadius: 8,
+                            titleColor: '#9ca3af',
+                            bodyColor: '#ffffff',
+                            titleFont: { family: 'Inter, sans-serif', size: 12 },
+                            bodyFont: { family: 'Inter, sans-serif', size: 14, weight: '600' },
+                            callbacks: {
+                                label: function(ctx) {
+                                    var labels = ['', 'Very Low', 'Low', 'Neutral', 'Good', 'Great'];
+                                    return 'Mood: ' + (labels[ctx.raw] || ctx.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindTrack Lite</title>
+    <!-- Use standard link mapping provided by Flask template renderer -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>MindTrack Lite</h1>
+            <p>AI-Powered Mental Health Monitoring System</p>
+        </header>
+
+        <main class="card form-card">
+            <h2>Daily Log</h2>
+            <form action="/" method="POST">
+                <div class="form-group">
+                    <label for="mood">Mood Level (1: Very Low - 5: Excellent)</label>
+                    <select id="mood" name="mood" required>
+                        <option value="" disabled selected>Select your mood</option>
+                        <option value="1">1 - Very Low</option>
+                        <option value="2">2 - Low</option>
+                        <option value="3">3 - Neutral</option>
+                        <option value="4">4 - Good</option>
+                        <option value="5">5 - Excellent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="stress">Stress Level (1: Very Low - 5: Extreme)</label>
+                    <select id="stress" name="stress" required>
+                        <option value="" disabled selected>Select your stress level</option>
+                        <option value="1">1 - Very Low</option>
+                        <option value="2">2 - Low</option>
+                        <option value="3">3 - Moderate</option>
+                        <option value="4">4 - High</option>
+                        <option value="5">5 - Extreme</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sleep_hours">Sleep Hours</label>
+                    <input type="number" id="sleep_hours" name="sleep_hours" min="0" max="24" step="0.5" placeholder="e.g., 7.5" required>
+                </div>
+
+                <button type="submit" class="btn primary-btn">Submit Log</button>
+            </form>
+        </main>
+        
+        <div class="dashboard-link">
+            <a href="{{ url_for('dashboard') }}">View Dashboard &rarr;</a>
+        </div>
+    </div>
+</body>
+</html>
